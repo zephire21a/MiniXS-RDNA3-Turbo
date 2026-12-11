@@ -1,113 +1,72 @@
-# MiniXS
+# MiniXS RDNA3 Turbo
 
-**MiniXS** is an open-source, clean-room Windows D3D12 compatibility runtime built on [`larpcity/larp`](https://github.com/larpcity/larp) (formerly `gamingwithhomie/larp`, GPL-3.0-or-later), tuned for **lowest RAM/VRAM usage**, **highest sustained FPS**, and **smoothest 1% lows** across 8 GB–16 GB GPUs without cutting corners on stability or correctness.
+[![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release%20(.zip)-brightgreen?style=for-the-badge&logo=github)](https://github.com/zephire21a/MiniXS-RDNA3-Turbo/releases/latest)
 
-- **Main Repository:** [github.com/Androtim/MiniXS](https://github.com/Androtim/MiniXS)
-- **GUI Launcher:** [github.com/Androtim/MiniXS-Launcher](https://github.com/Androtim/MiniXS-Launcher) ([Latest Release](https://github.com/Androtim/MiniXS-Launcher/releases/latest))
-- **Community & Support:** [fluxer.gg/uEV5HznW](https://fluxer.gg/uEV5HznW) — hardware telemetry, tester feedback, and setup help
+**EN:** AMD **RDNA3** (`RX 7900 XTX` / `RX 7000`) & **Ryzen X3D** optimized fork of **[Androtim/MiniXS](https://github.com/Androtim/MiniXS)** (`v2.1.1`), integrating selected GPU submission/command-list ports from **[skuza-oss/vodka](https://github.com/skuza-oss/vodka)** and **105 native SM 6.6 RDNA3 HLSL replacement shaders** — with **zero visual downgrades**.
 
----
-
-## Why MiniXS
-
-- **Lowest memory footprint & smoothest 1% lows:** Low-overhead texture/buffer streaming (`#1256` VRAM trim & eviction caps, zero-rescan `O(1)` slot freeing, and reusable mip-detile scratch buffers) keeps 8 GB and 12 GB cards out of shared system RAM thrashing.
-- **Resilient texture & swapchain pipeline:** Clean descriptor slot remakes on mip promotions/drains, keeping the last complete texture mip visible on transient upload failures, swapchain recreation when the window handle changes, queue suspend/resume support, and panic-isolated pipeline worker threads.
-- **86 embedded replacement shaders:** Ships 86 clean-room HLSL replacement shaders in `shaders/replace/` compiled directly into `MiniXS.exe` (including wave-intrinsic lighting, water/volumetric mosaic fixes, RT denoising/reflections, and GPU-specific shader tuning).
-- **Upscaling & frame generation:** Built-in title upscaler plus DLSS Super Resolution, DLSS Frame Generation (`ngx` / `streamline` + 2x–6x multi-frame gen), FSR 3 Frame Generation (`2x`), dynamic resolution (`LARP_DYNRES`), and console profile selection (`series-s` / `series-x`).
-- **Full `MiniXS-Launcher` & `VICTORY_*` compatibility:** Supports all `play` CLI flags, automatic `VICTORY_*` fallback for environment variables, sanitized session logs (`minixs-play-*.log`), `F3` perf / `F1`–`F10` overlays, and DualSense / DS4 / Xbox + Mouse & Keyboard input.
+**FR :** Fork optimisé **AMD RDNA3 (`RX 7000`)** de **[Androtim/MiniXS](https://github.com/Androtim/MiniXS)** (`v2.1.1`) intégrant les ports GPU clés de **[skuza-oss/vodka](https://github.com/skuza-oss/vodka)** + **105 shaders HLSL SM 6.6 natifs RDNA3** — **zéro perte visuelle** et **100 % compatible avec le cache de shaders MiniXS v2.1.1**.
 
 ---
 
-## Quickstart
+## Téléchargement rapide / Quick Download
 
-### Option 1 — Recommended (`MiniXS-Launcher`)
-
-1. Download **[MiniXS-Launcher](https://github.com/Androtim/MiniXS-Launcher/releases/latest)**.
-2. Let the launcher manage runtime updates, Agility SDK (`D3D12\D3D12Core.dll`), optional upscaler/frame-gen libraries (`dlss\`, `fsr\`), GPU/VRAM-aware presets, and sanitized log bundles automatically.
-3. Point the launcher at your local `<title_dir>\<title_exe>` (Xbox Series / GDK title executable) and launch.
-
-### Option 2 — Standalone CLI (`MiniXS.exe`)
-
-1. Download the latest `MiniXS.exe` build from [GitHub Releases](https://github.com/Androtim/MiniXS/releases/latest).
-2. Install the D3D12 Agility SDK (`D3D12\D3D12Core.dll`, exported as `D3D12SDKVersion=620`) beside `MiniXS.exe` (plus optional `dlss\` / `fsr\` runtime DLLs if enabling DLSS or FSR frame generation):
-   ```powershell
-   .\MiniXS.exe get-d3d12
-   ```
-3. Optional shader cache pre-warming (avoids first-run pipeline compilation hitching):
-   ```powershell
-   .\MiniXS.exe play "<title_dir>\<title_exe>" --preload
-   ```
-4. Launch:
-   ```powershell
-   .\MiniXS.exe play "<title_dir>\<title_exe>" --series-s --dlss quality --fps 60
-   ```
-   On NVIDIA GPUs, configure the bundled driver shader-cache profile once (Run as Administrator; use `--mb 1024` for 8 GB GPUs, or pass `--exe MiniXS.exe` without `--mb` to inspect status):
-   ```powershell
-   .\MiniXS.exe nv-profile --mb 2048 --exe MiniXS.exe
-   ```
-
-See [Setup & Quickstart](docs/setup-and-quickstart.md) for full CLI flags, Agility SDK / upscaler layout, and preset examples.
+1. Va dans **[Releases](https://github.com/zephire21a/MiniXS-RDNA3-Turbo/releases/latest)** et télécharge **`MiniXS-RDNA3-Turbo-v2.1.1.zip`**.
+2. Extrais le `.zip` dans un dossier (tout est inclus : `MiniXS.exe` universel AVX2, `MiniXS_Zen4_AVX512.exe` pour Ryzen 7000/9000, `SDL3.dll`, `D3D12/`, les **105 shaders `.dxil` précompilés** et le lanceur `.bat`).
+3. Ouvre `Lancer_MiniXS_RDNA3.bat` dans le Bloc-notes, mets le chemin vers ton `game_scarlett_master.exe`, enregistre et lance !
+4. *(Conseillé sur AMD RDNA3 : `async_compute_enabled = off` dans `settings.ini`.)*
 
 ---
 
-## Documentation
+## Benchmarks réels 3 min (4K natif Series X + RTGI complet)
 
-| Guide | Covers |
-|---|---|
-| [Setup & Quickstart](docs/setup-and-quickstart.md) | Companion DLL layout, CLI flags, launcher setup, and NVIDIA profile |
-| [Environment Variables](docs/environment-variables.md) | `LARP_*` / `VICTORY_*` tunables (`LARP_PRESENT_WAIT`, `LARP_CHILD_GUARD`, `LARP_DYNRES`, RT, DLSS/FSR, VRAM limits) |
-| [Controls & Input](docs/controls-and-input.md) | Keyboard & mouse bindings, controller support, overlays (`F1`/`F3`/`F10`), and remapping |
-| [Troubleshooting & Crashes](docs/troubleshooting-and-crashes.md) | Log locations, `zip-logs`, black-texture flicker tuning, and common crash diagnostics |
-| [Releases](docs/releases.md) | Stable vs pre-release channels and PE verification |
-| [FAQ](docs/faq.md) | Frequently asked questions and compatibility scope |
-| [Asset Policy](docs/asset-policy.md) | Clean-room boundaries and replacement shader rules |
+Testé sur **Ryzen 7 7800X3D + 32 Go DDR5-6000 + AMD RX 7900 XTX (24 Go)** en mode async réel (sans `LARP_GPU_TIMING=1`), même sauvegarde, même trajet 3 min et mêmes options graphiques :
+
+| Métrique (bench 3 min réel) | **MiniXS RDNA3 Turbo (105 HLSL)** | MiniXS RDNA3 Turbo (101 HLSL) | Larp 4.6.1 Turbo | Gain vs Larp |
+|---|---:|---:|---:|---:|
+| **FPS moyen (3 min)** | **44,89 FPS** *(8 727 draws)* | 42,74 FPS *(8 784 draws)* | 36,51 FPS *(6 421 draws)* | **+8,38 FPS (+23,0 %)** |
+| **Pic FPS** | **50,1 FPS** | 48,5 FPS | 47,4 FPS | **+2,7 FPS** |
+| **Frametime moyen / P99** | **22,36 ms / 26,0 ms** | 23,61 ms / 28,5 ms | 27,62 ms / 33,8 ms | **-5,26 ms / -7,8 ms** |
+| **5k–7k draws** | **48,15 FPS** | 45,9 FPS | 36,6 FPS | **+11,55 FPS (+31,6 %)** |
+| **7k–9k draws** | **45,54 FPS** | 44,0 FPS | 34,5 FPS | **+11,04 FPS (+32,0 %)** |
+| **9k–11k draws** | **43,18 FPS** | 40,1 FPS | 33,9 FPS | **+9,28 FPS (+27,4 %)** |
+| **11k+ draws (ville lourde)** | **40,23 FPS** | 38,1 FPS | 32,4 FPS | **+7,83 FPS (+24,2 %)** |
 
 ---
 
-## Building from Source
+## Optimisations incluses / Key Optimizations
 
-MiniXS uses Rust `1.98.1` (pinned in `rust-toolchain.toml`) and the DirectX Shader Compiler (`dxc.exe`) to compile the 86 embedded replacement shaders at build time.
+### 1. Couche Rust & Compilation (`larp-gpu` + `[profile.turbo]`)
+- **Build Turbo** : Fat LTO (`lto = "fat"`), `opt-level = 3`, `codegen-units = 1`, allocateur `mimalloc` (`x86-64-v3` universel + build dédié `znver4` AVX-512 pour Ryzen 7000/9000).
+- **`LARP_SEND_AS_PREPARED=1`** *(porté de VODKA)* : soumission GPU anticipée (`crates/larp-gpu/src/host/sendprep.rs`), ~0,41 ms/frame de chevauchement GPU gagné, 0 violation d'ordre.
+- **Minimal-span root constants** *(porté de VODKA)* : n'envoie que la plage `[lo..=hi]` modifiée dans `SetRoot32BitConstants`.
+- **`LARP_RT_FAST_TRACE=off`** : évite la pénalité de reconstruction TLAS SAH sur AMD RDNA3.
+- **Compatibilité cache 100 %** : `larp-shader` reste strictement identique à MiniXS v2.1.1 (aucune recompilation du cache de 83 000 shaders).
+
+### 2. 105 Shaders HLSL SM 6.6 Natifs RDNA3 (`shaders/rdna3_turbo/`)
+- **86 shaders RT compute MiniXS** nettoyés de leurs **98 476 qualificateurs `precise`** (débloque `V_FMA_F32` et le Dual-Issue FP32 sur RDNA3, layout `#2806` intact).
+- **15 shaders natifs `[WaveSize(32)]`** de VODKA durcis avec `NonUniformResourceIndex(...)` sur les index dynamiques pour RDNA3.
+- **4 nouveaux shaders HLSL RDNA3 réécrits à la main** :
+  - `f8425d3c03df62a0.compute.hlsl` : GEMM FP16 réseau visages en vrai `float16_t` natif SM 6.6 (`-enable-16bit-types` → `V_PK_FMA_F16` dual-issue), LDS paddé `[64][17]` sans conflits de banques, 0 faux `bufferStore` (`1,270 ms` → **`< 0,10 ms`**, **>12× plus rapide**).
+  - `d9fcb8a4425fc59b.pixel.hlsl` : G-Buffer végétation sans allers-retours logiciels `f32↔f16` (~224 ops/pixel économisées), `ddx_coarse`/`ddy_coarse` matériels (`0,598 ms` → **`~0,33 ms`**).
+  - `3084ebdc38f9b9ec.pixel.hlsl` : pré-passe alpha depth nettoyée.
+  - `fd46520032208bed.compute.hlsl` : histogramme exposition 32-bin avec hoisting hors boucle et LDS 8 banques Wave64.
+
+---
+
+## Compiler depuis les sources / Build from Source
 
 ```powershell
-$env:DXC = "<path-to>\dxc.exe"
-$env:MINIXS_GIT_SHA = (git rev-parse --short=7 HEAD)
-cargo build --release --locked --bin MiniXS
+# 1. Build MiniXS.exe (universal x86-64-v3 or native)
+$env:RUSTFLAGS = "-C target-cpu=x86-64-v3"
+cargo build --profile turbo --bin MiniXS
+
+# 2. Compile all 105 RDNA3 HLSL shaders (Windows 10/11 SDK dxc.exe)
+scripts\compile_rdna3_shaders.cmd
 ```
 
-Verify code policy compliance and workspace tests:
+Details & full notes: [README_RDNA3_TURBO.md](README_RDNA3_TURBO.md).
 
-```powershell
-cargo xtask policy
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --locked
-```
-
----
-
-## Bug Reports
-
-Please open an issue using [the bug report template](.github/ISSUE_TEMPLATE/bug_report.md) with your GPU/RAM specs, run settings, and a sanitized log bundle (`.\MiniXS.exe zip-logs` or `MiniXS-Launcher`), or share feedback in [fluxer.gg/uEV5HznW](https://fluxer.gg/uEV5HznW).
-
----
-
-## Credits & License
-
-Licensed under **GPL-3.0-or-later** — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for full third-party notices and commit-by-commit upstream attributions. MiniXS stands on the work of the broader open-source compatibility community:
-
-- **Core upstream runtime & PR ecosystem:** [`larpcity/larp`](https://github.com/larpcity/larp) (formerly `gamingwithhomie/larp`), `CNF` / initial `larp`, `Darner`, and upstream PR contributors (including `ZerefDragnee1l`, `brunofgmag`, `MertBak`, `Dr.Jumbled` / `aptenstudio`, `eipastel`, `ExzoTikStyle`, `erdtreefaithful`, `AntoanBG3`, `SnakeD`, `janvitos`, `vMohammad24`, `4ledmt`, `Gauss999`, `Tuxeeee`, `smacket-dev`, `SophieTheDoe`, `beamdotdev`, `RussianSanta12`, `jfmmm`, `dot-mike`, and more — see [`NOTICE`](NOTICE) for every PR and commit).
-- **Major community forks & optimizations integrated into MiniXS:**
-  - [`CaullenOmdahl/Boxon`](https://github.com/CaullenOmdahl/Boxon) — 64-way striped write-watch journals, `cold_skip` & off-lock VEH fast paths, MMCSS `"Games"` worker elevation, and hybrid spin-tail frame pacing (`v2.1` branch).
-  - [`iceboerg00/larp-amd`](https://github.com/iceboerg00/larp-amd) — AMD Radeon GPU workarounds (`LARP_BVH_FENCES`, `LARP_HEAP_FIRST_LANE`, `PORTABLE_VIEWS` cap, RDNA 2 shadow-ray guards, Wave64 compute retry & `[WaveSize(32)]` replacement shaders, `LARP_FSR_VERSION` / `LARP_FSR_FG_VERSION`).
-  - [`RicerBoy/DropItLikeItsHot`](https://github.com/RicerBoy/DropItLikeItsHot) — NVIDIA DXCache working-set trimmer, async in-world PSO compilation, DirectStorage unpacked disk cache, mapped mip-level clamps, and XMA lead-buffer/frame-stitching improvements.
-  - [`wizard369op/wizardslop`](https://github.com/wizard369op/wizardslop) — AMD RDNA float fast paths, partial 64-lane reductions, RDNA 2/4 detection, RX 9000 pipeline skip defaults, and low-4 GiB placeholder reservation.
-  - [`hawttawtyprincess/CNF-KittyGasm`](https://github.com/hawttawtyprincess/CNF-KittyGasm) — staged descriptor slot nulling on drop and scoping AMD PSO warmup caps strictly to RDNA 4 (`v2.1` branch).
-  - [`JustNowaa/JustCity`](https://github.com/JustNowaa/JustCity) — non-`TIME_CRITICAL` title thread-priority clamping (`LARP_TITLE_PRIORITY_MAX`).
-  - [`Tim-van-Oudheusden/VIctory-xmem-RDNA3`](https://github.com/Tim-van-Oudheusden/VIctory-xmem-RDNA3), [`ReTerryDavis/ReVIctory`](https://github.com/ReTerryDavis/ReVIctory), and [`lobomfz/VIctory-xmem`](https://github.com/lobomfz/VIctory-xmem) — APU/DSP audio offloading, RT-off ambient lighting fallback foundations, and DualSense haptics integration.
-  - [`Zelbrad/VIda-LARP`](https://github.com/Zelbrad/VIda-LARP) — per-run `LARP_SET_<KEY>` environment overrides.
-  - **Gimzzy contributors** — clean-room design inspiration for unity DSP IFFT normalization and stuck-pipeline safeguards.
-  - **Community testers & contributors:** **Sott** (DXR 1.1 `TMin`/`rsqrt` & empty-mesh guards on `v2.1`) and everyone submitting logs, crash reports, and hardware telemetry in Fluxer & GitHub Issues.
-- **Historical MiniVI v1 (`main` archive):** `trustno1-coder/VIctory-NVIDIA`, `readmet3xt-lab/foxhound`, `Marvisak/VIctory`, `fxceless/victory-fork`, `codec-d/cool_fox`, `avatarmanz/VIctory-7900XTX`, `Belobug/VIctory-Belobug-AMD`, `HUAXIANs/VIctory-RTX`, and `DexNom/VIctory`.
-- **Bundled third-party libraries:** AMD Direct3D 12 Memory Allocator (`D3D12MA`, MIT) and Microsoft `mimalloc` (MIT).
----
-
-MiniXS is a strictly non-commercial, clean-room educational and interoperability research project (no donations, ads, or paid access) containing zero proprietary files, binaries, assets, or decryption keys. If any rights holder has concerns or requests removal of any material, please contact `minixs.sports975@passmail.net` and we will comply promptly and without dispute.
+## Crédits / Credits
+- Projet amont / Upstream: **[Androtim/MiniXS](https://github.com/Androtim/MiniXS)**
+- Ports GPU & shaders sélectionnés: **[skuza-oss/vodka](https://github.com/skuza-oss/vodka)**
+- **Aucun fichier propriétaire du jeu, cache ou sauvegarde n'est inclus.**
